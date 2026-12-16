@@ -4404,53 +4404,59 @@ if not df_iape.empty:
     )
 
     # ======================================
-    # IAPE ACUMULADO
+    # IADT ANUAL - MÉDIA DOS IADTs MENSAIS
     # ======================================
 
-    total_periodo = df_iape["Qtd. Docs"].sum()
+    # Identificar meses com documentos cadastrados
+    meses_com_documentos = (
+        df_iape.loc[
+            df_iape["Qtd. Docs"] > 0,
+            "Mes"
+        ]
+        .dropna()
+        .unique()
+    )
 
-    docs_prazo_periodo = df_iape[
-        df_iape["Status GRD"]
-        .astype(str)
-        .str.upper()
-        .str.strip()
-        == "NO PRAZO"
-    ]["Qtd. Docs"].sum()
+    # Selecionar os indicadores dos meses
+    # que possuem documentos
+    df_iadt_anual = df_resultado[
+        df_resultado["Mes"].isin(
+            meses_com_documentos
+        )
+    ].copy()
 
-    if total_periodo > 0:
+    # Calcular a média dos IADTs mensais
+    if not df_iadt_anual.empty:
 
-        if total_periodo <= 400:
-            fv_periodo = 1.00
-
-        elif total_periodo <= 600:
-            fv_periodo = 1.05
-
-        else:
-            fv_periodo = 1.10
-
-        iape_acumulado = (
-            docs_prazo_periodo /
-            total_periodo
-        ) * fv_periodo * 100
+        iadt_anual = round(
+            df_iadt_anual["IAPE"].mean(),
+            2
+        )
 
     else:
 
-        iape_acumulado = 0
+        iadt_anual = 0.0
+
+    # ======================================
+    # EXIBIR INDICADORES
+    # ======================================
 
     col1, col2 = st.columns(2)
 
     with col1:
+
         st.metric(
-            "IADT Acumulado",
-            f"{iape_acumulado:.0f}%"
+            "IADT Anual",
+            f"{iadt_anual:.2f}%"
         )
 
     with col2:
+
         st.metric(
             "Meta",
             "95%"
         )
-
+   
     # ======================================
     # GRÁFICO
     # ======================================
