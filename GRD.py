@@ -4426,16 +4426,24 @@ if not df_iape.empty:
     ].copy()
 
     # Calcular a média dos IADTs mensais
+    # Arredondar cada IADT mensal para número inteiro
+
     if not df_iadt_anual.empty:
 
+        iadt_mensal_inteiro = (
+            df_iadt_anual["IAPE"]
+            .round(0)
+        )
+
         iadt_anual = round(
-            df_iadt_anual["IAPE"].mean(),
+            iadt_mensal_inteiro.mean(),
             2
         )
 
     else:
 
         iadt_anual = 0.0
+
 
     # ======================================
     # EXIBIR INDICADORES
